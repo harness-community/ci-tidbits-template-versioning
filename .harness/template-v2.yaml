@@ -1,0 +1,53 @@
+template:
+  name: Template Versioning
+  identifier: Template_Versioning
+  versionLabel: v2
+  type: Stage
+  # Change these two to your own organization and project.
+  orgIdentifier: Playground
+  projectIdentifier: tidbits
+  tags: {}
+  spec:
+    type: CI
+    spec:
+      cloneCodebase: true
+      platform:
+        os: Linux
+        arch: Amd64
+      # Harness Cloud: a fresh machine for every build.
+      runtime:
+        type: Cloud
+        spec: {}
+      execution:
+        steps:
+          # Runs the tests, and measures how much of the code they ran.
+          - step:
+              name: Unit Tests
+              identifier: unit_tests
+              type: Run
+              spec:
+                shell: Bash
+                command: |-
+                  python3 -m pip install -q -r requirements.txt
+                  cd <+stage.variables.service>
+                  python3 -m pytest --cov=<+stage.variables.service>
+          # New in v2: stops the build when the tests ran too little of the code.
+          - step:
+              name: Coverage Check
+              identifier: coverage_check
+              type: Run
+              spec:
+                shell: Bash
+                command: |-
+                  cd <+stage.variables.service>
+                  python3 -m coverage report --fail-under=<+stage.variables.min_coverage>
+                  echo "Passed. The minimum is <+stage.variables.min_coverage>%."
+    # The inputs. Every pipeline that uses this template fills them in.
+    variables:
+      - name: service
+        type: String
+        value: <+input>
+      # New in v2: the lowest coverage you accept, in percent.
+      - name: min_coverage
+        type: Number
+        value: <+input>

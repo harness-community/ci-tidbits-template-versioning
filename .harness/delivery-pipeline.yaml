@@ -1,0 +1,31 @@
+pipeline:
+  name: Delivery Template Versioning
+  identifier: Delivery_Template_Versioning
+  # Change these two to your own organization and project.
+  orgIdentifier: Playground
+  projectIdentifier: tidbits
+  properties:
+    ci:
+      codebase:
+        # Your GitHub connector, and your copy of this repo.
+        # The README explains what goes in repoName.
+        connectorRef: Github_Public
+        repoName: harness-community/ci-tidbits-template-versioning
+        build:
+          type: branch
+          spec:
+            branch: main
+  stages:
+    - stage:
+        name: Checks
+        identifier: checks
+        template:
+          templateRef: Template_Versioning
+          # This pipeline names its version, so it only moves when you change this line.
+          versionLabel: v1
+          templateInputs:
+            type: CI
+            variables:
+              - name: service
+                type: String
+                value: delivery
